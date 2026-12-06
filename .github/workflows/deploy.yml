@@ -19,7 +19,7 @@ jobs:
     environment: ${{ inputs.environment }}
     concurrency: deploy-${{ inputs.environment }}   # never two deploys to one server at once
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configure SSH
         env:

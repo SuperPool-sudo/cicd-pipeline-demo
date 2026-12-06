@@ -69,7 +69,9 @@ Create a dedicated deploy user with an SSH key that can only run Docker in `/opt
 | `SSH_PRIVATE_KEY` | private key of the deploy user |
 | `SSH_KNOWN_HOSTS` | output of `ssh-keyscan <host>` (no blind trust) |
 
-Optional variable `APP_URL` (e.g. `https://staging.example.com`) enables the smoke test.
+Then set the repository variable `DEPLOY_ENABLED=true` (*Settings → Secrets and variables → Actions → Variables*) — until then the pipeline only tests and builds.
+
+Optional environment variable `APP_URL` (e.g. `https://staging.example.com`) enables the smoke test.
 
 ### 2b. GitLab CI
 

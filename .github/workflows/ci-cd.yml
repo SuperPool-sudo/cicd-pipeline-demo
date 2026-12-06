@@ -36,8 +36,8 @@ jobs:
       DATABASE_URL: postgresql://app:app@localhost:5432/app
       REDIS_URL: redis://localhost:6379/0
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -57,7 +57,7 @@ jobs:
     outputs:
       image: ${{ steps.meta.outputs.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: meta
         run: echo "image=${IMAGE,,}:${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"   # registry names must be lowercase
       - uses: docker/setup-buildx-action@v3
@@ -75,8 +75,11 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  # Deploy jobs run only when the repo variable DEPLOY_ENABLED=true
+  # (Settings → Secrets and variables → Actions → Variables) and servers are configured.
   deploy-staging:
     needs: build
+    if: vars.DEPLOY_ENABLED == 'true'
     uses: ./.github/workflows/deploy.yml
     with:
       environment: staging
@@ -87,6 +90,7 @@ jobs:
   # Settings → Environments, so this job waits for a manual approval.
   deploy-production:
     needs: [build, deploy-staging]
+    if: vars.DEPLOY_ENABLED == 'true'
     uses: ./.github/workflows/deploy.yml
     with:
       environment: production
