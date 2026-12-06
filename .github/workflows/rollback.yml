@@ -1,0 +1,36 @@
+# Actions → Rollback → Run workflow: pick environment and the commit SHA to return to.
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        required: true
+      sha:
+        description: "Short commit SHA of a previously built image (7 chars)"
+        type: string
+        required: true
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.img.outputs.image }}
+    steps:
+      - id: img
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{7,40}$ ]] || { echo "SHA must be hex, got: $SHA"; exit 1; }
+          echo "image=ghcr.io/${REPO,,}:${SHA::7}" >> "$GITHUB_OUTPUT"
+
+  rollback:
+    needs: resolve
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: ${{ inputs.environment }}
+      image: ${{ needs.resolve.outputs.image }}
+    secrets: inherit
